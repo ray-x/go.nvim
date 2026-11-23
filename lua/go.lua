@@ -28,6 +28,7 @@ _GO_NVIM_CFG = {
   lsp_cfg = false, -- false: do nothing
   -- true: apply non-default gopls setup defined in go/gopls.lua
   -- if lsp_cfg is a table, merge table with with non-default gopls setup in go/gopls.lua, e.g.
+  lsp_workspace_check = true, -- check workspace validity when gopls attaches, including externally managed clients
   lsp_gofumpt = false, -- true: set default gofmt in gopls format to gofumpt
   lsp_semantic_highlights = false, -- use highlights from gopls
   lsp_impl = {
@@ -261,6 +262,7 @@ function go.setup(cfg)
     vim.notify('go.nvim go binary is not setup', vim.log.levels.ERROR)
   end
 
+  require('go.workspace').setup()
   require('go.commands').add_cmds()
   vim.defer_fn(function()
     require('go.project').load_project()

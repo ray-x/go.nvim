@@ -695,6 +695,7 @@ You can setup go.nvim with following options:
   lsp_cfg = false, -- false: do nothing
                    -- true: apply non-default gopls setup defined in go/lsp.lua
                    -- table: merge with non-default gopls setup
+  lsp_workspace_check = true, -- async go list -m on gopls attach, including external clients
   lsp_gofumpt = false, -- set default gofmt in gopls to gofumpt
   lsp_semantic_highlights = false, -- use highlights from gopls
   lsp_on_attach = nil, -- nil: use default on_attach from go/lsp.lua

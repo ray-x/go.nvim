@@ -309,6 +309,7 @@ function M.check()
     warn('Suggested neovim version 0.10 or higher')
   end
 
+  require('go.workspace').health()
   binary_check()
   lsp_check()
   plugin_check()

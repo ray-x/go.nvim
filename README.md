@@ -64,6 +64,9 @@ The plugin covers most features required for a gopher.
 
 **Module & Workspace**
 
+- Validate the workspace with async `go list -m` when gopls attaches (including externally managed clients), once per client.
+  Errors are reported without changing project files; success is silent. Set `lsp_workspace_check = false` to disable the
+  automatic check. `:checkhealth go` also checks the workspace, even when the automatic check is disabled.
 - [`GoModTidy`](doc/usage.md#gomod-commands), [`GoModVendor`](doc/usage.md#gomod-commands), [`GoGet`](doc/usage.md#build-and-test), [`GoWork`](doc/usage.md#build-and-test), etc.
 - [`Gomvp`](doc/usage.md#rename-modules) — rename/move packages
 - [`GoVulnCheck`](doc/usage.md#govulncheck) — run govulncheck for vulnerability scanning

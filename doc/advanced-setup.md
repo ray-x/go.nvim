@@ -69,6 +69,7 @@ require('go').setup({
                    -- false: do nothing
                    -- if lsp_cfg is a table, merge table with with non-default gopls setup in go/lsp.lua, e.g.
                    -- lsp_cfg = {settings={gopls={matcher='CaseInsensitive', ['local'] = 'your_local_module_path', gofumpt = true }}}
+  lsp_workspace_check = true, -- async go list -m on gopls attach; also works with externally managed gopls
   lsp_gofumpt = true, -- true: set default gofmt in gopls format to gofumpt
                       -- false: do not set default gofmt in gopls format to gofumpt
   lsp_on_attach = nil, -- nil: use on_attach function defined in go/lsp.lua,
