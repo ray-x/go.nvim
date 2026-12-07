@@ -633,8 +633,8 @@ return {
       nargs = '*',
     })
     create_cmd('GoToggleInlay', function(opts)
-      local enabled = vim.lsp.inlay_hint.is_enabled()
-      vim.lsp.inlay_hint.enable(not enabled)
+      local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
+      vim.lsp.inlay_hint.enable(not enabled, { bufnr = 0 })
     end, {
       nargs = '*',
     })
