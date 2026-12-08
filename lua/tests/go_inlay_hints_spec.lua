@@ -6,16 +6,17 @@ describe('go.nvim inlay hints scoping', function()
   before_each(function()
     orig_get_client_by_id = vim.lsp.get_client_by_id
     orig_get_clients = vim.lsp.get_clients
-    vim.lsp.inlay_hint.enable(false)
+    vim.g._lsp_enabled_inlay_hint = nil
     bufs = {}
   end)
 
   after_each(function()
     vim.lsp.get_client_by_id = orig_get_client_by_id
     vim.lsp.get_clients = orig_get_clients
-    vim.lsp.inlay_hint.enable(false)
+    vim.g._lsp_enabled_inlay_hint = nil
     for _, buf in ipairs(bufs) do
       if vim.api.nvim_buf_is_valid(buf) then
+        vim.lsp.inlay_hint.enable(false, { bufnr = buf })
         vim.api.nvim_buf_delete(buf, { force = true })
       end
     end
