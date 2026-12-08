@@ -327,8 +327,39 @@ function go.setup(cfg)
   if _GO_NVIM_CFG.lsp_impl and _GO_NVIM_CFG.lsp_impl.enable then
     require('go.gopls_impl').setup(_GO_NVIM_CFG.lsp_impl)
   end
+  local inlay_group = vim.api.nvim_create_augroup('GoNvimInlayHints', { clear = true })
   if _GO_NVIM_CFG.lsp_inlay_hints.enable then
-    vim.lsp.inlay_hint.enable(true)
+    local go_fts = { go = true, gomod = true, gowork = true, gotmpl = true }
+    local function is_go_inlay_target(bufnr, client)
+      if not client then
+        return false
+      end
+      if client.name ~= 'gopls' and not go_fts[vim.bo[bufnr].filetype] then
+        return false
+      end
+      return client:supports_method('textDocument/inlayHint')
+    end
+
+    vim.api.nvim_create_autocmd('LspAttach', {
+      group = inlay_group,
+      callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data and args.data.client_id)
+        if is_go_inlay_target(args.buf, client) then
+          vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+        end
+      end,
+    })
+
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_is_loaded(buf) then
+        for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
+          if is_go_inlay_target(buf, client) then
+            vim.lsp.inlay_hint.enable(true, { bufnr = buf })
+            break
+          end
+        end
+      end
+    end
   end
 
   go.doc_complete = require('go.godoc').doc_complete
