@@ -157,7 +157,7 @@ require('go').setup({
   ai = {
     enable = false, -- set to true to enable AI features (GoAI, GoCmtAI)
     provider = 'copilot', -- 'copilot' or 'openai' (any OpenAI-compatible endpoint)
-    model = nil, -- model name, default: 'gpt-4o' for copilot, 'gpt-4o-mini' for openai
+    model = nil, -- model name, default: 'gpt-4o' for copilot, 'gpt-6-luna' for openai
     api_key_env = 'OPENAI_API_KEY', -- env var name that holds the API key, env only! DO NOT put your key here.
     base_url = nil, -- for openai-compatible APIs, e.g.: 'https://api.openai.com/v1'
     confirm = true, -- confirm before executing the translated command

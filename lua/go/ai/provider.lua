@@ -343,7 +343,12 @@ function M.build_body(model, sys_prompt, user_msg, opts)
   -- non-OpenAI models (Claude, Gemini, etc.).
   if not opts.copilot_proxy then
     local token_limit = opts.max_tokens or 200
-    local is_new_gpt = m:match('^gpt%-5') or m:match('^gpt%-4%.1')
+    local is_gpt6 = m:match('^gpt%-6') ~= nil
+    local is_new_gpt = is_gpt6 or m:match('^gpt%-5') or m:match('^gpt%-4%.1')
+    if is_gpt6 then
+      -- Keep the small output budget available for the answer, not reasoning.
+      body.reasoning_effort = 'none'
+    end
     if is_o_series or is_new_gpt then
       body.max_completion_tokens = token_limit
     else
@@ -542,7 +547,7 @@ function M.send_openai(sys_prompt, user_msg, opts, callback)
   local env_name = cfg.api_key_env or 'OPENAI_API_KEY'
   local api_key = os.getenv(env_name)
   local base_url = cfg.base_url or 'https://api.openai.com/v1'
-  local model = cfg.model or 'gpt-4o-mini'
+  local model = cfg.model or 'gpt-6-luna'
 
   if not api_key or api_key == '' then
     vim.notify('go.nvim [AI]: API key not found. Set the ' .. env_name .. ' environment variable', vim.log.levels.ERROR)
