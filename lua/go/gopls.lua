@@ -549,7 +549,9 @@ M.setups = function()
     message_level = vim.lsp.protocol.MessageType.Error,
     cmd = {
       'gopls', -- share the gopls instance if there is one already
-      '-remote.debug=:0',
+      -- gopls v0.25.0 requires an explicit host for the daemon's -debug flag.
+      -- https://go.dev/gopls/release/v0.25.0#configuration-changes
+      '-remote.debug=0.0.0.0:0',
     },
     root_markers = { 'go.work', 'go.mod', '.git', 'go.sum' },
     flags = { allow_incremental_sync = true, debounce_text_changes = 500 },

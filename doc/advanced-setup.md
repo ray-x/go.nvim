@@ -61,7 +61,7 @@ require('go').setup({
   gotests_template = "", -- sets gotests -template parameter (check gotests for details)
   gotests_template_dir = "", -- sets gotests -template_dir parameter (check gotests for details)
   gotest_case_exact_match = true, -- true: run test with ^Testname$, false: run test with TestName
-  comment_placeholder = '' ,  -- comment_placeholder your cool placeholder e.g. 󰟓       
+  comment_placeholder = '' ,  -- comment_placeholder your cool placeholder e.g. 󰟓
   icons = {breakpoint = '🧘', currentpos = '🏃'},  -- setup to `false` to disable icons setup
   verbose = false,  -- output loginf in messages
   lsp_semantic_highlights = false, -- use highlights from gopls, disable by default as gopls/nvim not compatible
@@ -364,7 +364,7 @@ gopls = {
     message_level = vim.lsp.protocol.MessageType.Error,
     cmd = {
       'gopls', -- share the gopls instance if there is one already
-      '-remote.debug=:0',
+      '-remote.debug=0.0.0.0:0', -- or 127.0.0.1:0
     },
     root_dir = function(fname)
       local has_lsp, lspconfig = pcall(require, 'lspconfig')
