@@ -185,7 +185,7 @@ vim.cmd("autocmd FileType go nmap <Leader>gc :lua require('go.comment').gen()")
 ## Project Setup
 
 `go.nvim` allow you override your setup by a project file. Put `.gonvim/init.lua` in your root folder. It is a small lua
-script and will be run durning go.setup(). The return value is used to override `go.nvim` setup. The sample project
+script and will be run during go.setup(). The return value is used to override `go.nvim` setup. The sample project
 setup. You can check the [youtube video here](https://www.youtube.com/watch?v=XrxSUp0E9Qw) on how to use this feature.
 
 ```lua
