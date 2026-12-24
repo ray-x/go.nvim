@@ -17,22 +17,22 @@ local options = require('go').config().tag_options
 tags.modify = function(...)
   require('go.install').install(gomodify)
   local fname = vim.fn.expand('%') -- %:p:h ? %:p
-  local ns = require('go.ts.go').get_struct_node_at_pos()
-  if utils.empty(ns) then
-    return
-  end
-
-  -- vim.notify("parnode" .. vim.inspect(ns), vim.log.levels.DEBUG)
-  local struct_name = ns.name
+  local ts = require('go.ts.go')
   local setup = { gomodify, '-format', 'json', '-file', fname, '-w' }
 
-  if struct_name == nil then
-    local _, csrow, _, _ = unpack(vim.fn.getpos('.'))
+  local lines = ts.get_anonymous_struct_lines()
+  if lines then
     table.insert(setup, '-line')
-    table.insert(setup, csrow)
+    table.insert(setup, lines)
   else
+    local ns = ts.get_struct_node_at_pos()
+    if utils.empty(ns) then
+      return
+    end
+
+    -- vim.notify("parnode" .. vim.inspect(ns), vim.log.levels.DEBUG)
     table.insert(setup, '-struct')
-    table.insert(setup, struct_name)
+    table.insert(setup, ns.name)
   end
   local arg = { ... }
   local transflg = false

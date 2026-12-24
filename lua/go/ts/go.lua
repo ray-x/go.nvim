@@ -19,6 +19,7 @@ local M = {
   query_type_declaration = [[((type_declaration (type_spec name:(type_identifier)@type_decl.name)))]],
   query_em_struct_block =
   [[(field_declaration name:(field_identifier)@struct.name type: (struct_type)) @struct.declaration]],
+  query_struct_with_fields = [[(struct_type (field_declaration_list (field_declaration))) @struct]],
   query_struct_block_from_id = [[(((type_spec name:(type_identifier) type: (struct_type)))@block.struct_from_id)]],
   -- query_em_struct = "(field_declaration name:(field_identifier) @definition.struct type: (struct_type))",
   query_interface_id =
@@ -153,6 +154,44 @@ M.get_struct_node_at_pos = function(bufnr)
     log('struct node', ns)
     return ns[#ns]
   end
+end
+
+-- Lines ('first,last') of the innermost anonymous struct at the cursor line, e.g. of
+-- `var s struct {...}` or `[]struct {...}`. Returns nil for a struct that is, or is part of,
+-- a named type or field: get_struct_node_at_pos finds those.
+M.get_anonymous_struct_lines = function(bufnr)
+  bufnr = bufnr or vim.api.nvim_get_current_buf()
+  local ok, parser = pcall(vim.treesitter.get_parser, bufnr, 'go')
+  if vim.bo[bufnr].filetype ~= 'go' or not ok or not parser then
+    return
+  end
+
+  local row = vim.api.nvim_win_get_cursor(0)[1] - 1
+  local query = vim.treesitter.query.parse('go', M.query_struct_with_fields)
+  local struct
+  for _, node in query:iter_captures(parser:parse()[1]:root(), bufnr) do
+    local first, _, last = node:range()
+    if first <= row and row <= last then
+      struct = node -- nested structs come after the outer one
+    end
+  end
+  if not struct then
+    return
+  end
+
+  local node = struct
+  while node do
+    local parent = node:parent()
+    if node:type() == 'struct_type' and parent then
+      if parent:type() == 'type_spec' or parent:type() == 'field_declaration' then
+        return
+      end
+    end
+    node = parent
+  end
+
+  local first, _, last = struct:range()
+  return string.format('%d,%d', first + 1, last + 1)
 end
 
 M.get_type_node_at_pos = function(bufnr)

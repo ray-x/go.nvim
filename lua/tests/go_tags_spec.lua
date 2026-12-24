@@ -234,4 +234,93 @@ describe('should run gotags', function()
 
     vim.cmd('%bdelete!')
   end)
+
+  local anonymous_structs = {
+    'package main', -- 1
+    'func a() {',
+    '\tvar param struct {',
+    '\t\tType int',
+    '\t\tDone chan struct{}', -- 5
+    '\t\tList []struct {',
+    '\t\t\tItem int',
+    '\t\t}',
+    '\t\tInner struct {',
+    '\t\t\tDeep int', -- 10
+    '\t\t}',
+    '\t}',
+    '\t_ = param',
+    '}',
+    'type Named struct {', -- 15
+    '\tList []struct {',
+    '\t\tItem int',
+    '\t}',
+    '}',
+  }
+
+  it('should select an anonymous struct by its lines', function()
+    local name = vim.fn.tempname() .. '.go'
+    vim.fn.writefile(anonymous_structs, name)
+    vim.cmd(" silent exe 'e " .. name .. "'")
+    vim.bo.filetype = 'go'
+
+    local selected
+    with_mocked_jobstart(function(setup)
+      selected = setup[7] .. ' ' .. setup[8]
+      return 1
+    end, function()
+      for line, expected in pairs({
+        [3] = '-line 3,12',
+        [4] = '-line 3,12',
+        [5] = '-line 3,12',
+        [7] = '-line 6,8',
+        [10] = '-struct Inner',
+        [13] = 'nothing',
+        [15] = '-struct Named',
+        [17] = '-struct Named',
+      }) do
+        selected = 'nothing'
+        vim.api.nvim_win_set_cursor(0, { line, 2 })
+        require('go.tags').add()
+        eq({ line, expected }, { line, selected })
+      end
+    end)
+
+    vim.cmd('bd! ' .. name)
+  end)
+
+  it('should add json tags to an anonymous struct', function()
+    local name = vim.fn.tempname() .. '.go'
+    vim.fn.writefile({
+      'package main',
+      '',
+      'var a struct {',
+      '\tName string',
+      '}',
+      '',
+      'var b struct {',
+      '\tType int',
+      '\tName string',
+      '}',
+    }, name)
+    vim.cmd(" silent exe 'e " .. name .. "'")
+    vim.bo.filetype = 'go'
+    vim.api.nvim_win_set_cursor(0, { 8, 2 })
+
+    require('go.tags').add()
+    vim.wait(wait_time, function() end)
+
+    eq({
+      'package main',
+      '',
+      'var a struct {',
+      '\tName string',
+      '}',
+      '',
+      'var b struct {',
+      '\tType int    `json:"type,omitempty"`',
+      '\tName string `json:"name,omitempty"`',
+      '}',
+    }, vim.fn.readfile(name))
+    vim.cmd('bd! ' .. name)
+  end)
 end)
