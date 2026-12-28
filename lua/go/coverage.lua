@@ -68,6 +68,7 @@ function M.remove(bufnr, lnum)
 end
 
 function M.remove_all()
+  visible = false
   local bufnrs = all_bufnr()
   for _, bid in pairs(bufnrs) do
     M.remove(bid)
@@ -136,13 +137,51 @@ M.highlight = function()
   vim.api.nvim_set_hl(0, 'goCoverageUncovered', { link = _GO_NVIM_CFG.sign_uncovered_hl, default = true })
 end
 
-local function enable_all()
-  local bufnrs = all_bufnr()
-  for _, bufnr in pairs(bufnrs) do
-    local fn = vfn.bufname(bufnr)
-    if coverage[fn] ~= nil then
-      M.add(bufnr, coverage[fn])
+-- module path, and the name of the file in a cover profile (import path/file.go)
+local function profile_name(path)
+  local root = vim.fs.root(path, 'go.mod')
+  local rel = root and vim.fs.relpath(root, path)
+  if not rel then
+    return
+  end
+  for _, line in ipairs(vfn.readfile(root .. '/go.mod')) do
+    local mod = line:match('^%s*module%s+["`]?([^%s"`]+)')
+    if mod then
+      return mod, mod .. '/' .. rel
     end
+  end
+end
+
+-- coverage is grouped by file name only, so leave out files with the same name in other packages
+local function buf_coverage(bufnr)
+  local path = vim.fs.normalize(api.nvim_buf_get_name(bufnr))
+  local blocks = coverage[vfn.fnamemodify(path, ':t')]
+  if not blocks then
+    return
+  end
+  local mod, name = profile_name(path)
+  local signs = {}
+  for _, block in ipairs(blocks) do
+    local found
+    if mod and vim.startswith(block.file, mod .. '/') then
+      found = block.file == name
+    else
+      -- GOPATH, the standard library, or go test with a list of files
+      found = vim.endswith(path, '/' .. block.file:gsub('^command%-line%-arguments/', ''))
+    end
+    if found then
+      table.insert(signs, block)
+    end
+  end
+  return signs
+end
+
+local function enable_all()
+  if not visible then
+    return
+  end
+  for _, bufnr in pairs(all_bufnr()) do
+    M.add(bufnr, buf_coverage(bufnr))
   end
 end
 local function augroup()
@@ -177,7 +216,6 @@ M.toggle = function(show)
   if (show == nil and visible == true) or show == false then
     -- hide
     log('toggle remove coverage')
-    visible = false
     return M.remove_all()
   end
 
@@ -240,16 +278,13 @@ M.read_cov = function(covfn)
 
   coverage.total_lines = total_lines
   coverage.total_covered = total_covered
+  visible = true
   local bufnrs = all_bufnr()
   log('buffers', bufnrs)
   -- local added = {} --cache?
   for _, bid in pairs(bufnrs) do
     -- if added[bid] == nil then
-    local fn = vfn.bufname(bid)
-    fn = vfn.fnamemodify(fn, ':t')
-    log(bid, fn)
-    M.add(bid, coverage[fn])
-    visible = true
+    M.add(bid, buf_coverage(bid))
     -- added[bid] = true
     -- end
   end
