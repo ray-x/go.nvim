@@ -165,7 +165,7 @@ function M.make(...)
     term({ cmd = cmd, autoclose = false })
     return cmd
   end
-  return M.runjob(cmd, runner, efm, args)
+  return M.runjob(cmd, runner, args, efm)
 end
 
 local function handle_color(line)
