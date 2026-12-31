@@ -251,6 +251,8 @@ require('go').setup({
 })
 ```
 
+If inlay hints are missing, check which plugin starts `gopls`. When another plugin manages the server, configure the hint categories in that plugin's `gopls` settings. For example, set `settings.gopls.hints.parameterNames` to `true` for parameter names. Enabling hint display in Neovim alone does not tell the server which hints to send.
+
 ## Project setup
 
 `go.nvim` allow you override your setup by a project file. Put `.gonvim/init.lua` in your root folder. It is a small lua
